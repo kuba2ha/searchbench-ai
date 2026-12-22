@@ -1,0 +1,8 @@
+{
+  "name": "Typesense local",
+  "type": "typesense",
+  "url": "http://localhost:8108",
+  "index": "products",
+  "query_by": "title,description",
+  "api_key_env": "TYPESENSE_API_KEY"
+}
