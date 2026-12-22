@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "searchbench-ai"
-version = "0.2.0"
+version = "0.3.0"
 description = "Open-source relevance and latency benchmarking for search engines"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,4 +22,4 @@ Issues = "https://github.com/kuba2ha/searchbench-ai/issues"
 [project.scripts]
 searchbench = "searchbench_cli:main"
 [tool.setuptools]
-py-modules = ["searchbench", "searchbench_cli", "searchbench_adapters", "searchbench_report"]
+py-modules = ["searchbench", "searchbench_cli", "searchbench_adapters", "searchbench_report", "searchbench_analysis"]
