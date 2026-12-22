@@ -20,18 +20,20 @@ def metrics(ranked, relevant, k=10):
             "mrr":next((1/(i+1) for i,h in enumerate(hits) if h),0.0),
             "recall":sum(hits)/len(relevant) if relevant else 0.0}
 
-def evaluate(cases, search, k=10):
+def evaluate(cases, search, k=10, *, extended=False):
+    from searchbench_analysis import extended_metrics, QUALITY_KEYS
+    scorer = extended_metrics if extended else metrics
     rows=[]
     for case in cases:
         start=time.perf_counter()
         ranked=search(case["query"])
         elapsed=(time.perf_counter()-start)*1000
         rows.append({"query":case["query"],"category":case.get("category","general"),
-                     **metrics(ranked,case["relevant"],k),"latency_ms":elapsed})
+                     **scorer(ranked,case["relevant"],k),"latency_ms":elapsed})
     if not rows:
         raise ValueError("Dataset must not be empty")
     return {"k":k,"count":len(rows),"mean":{key:statistics.mean(row[key] for row in rows)
-            for key in ("ndcg","mrr","recall","latency_ms")},"cases":rows}
+            for key in (*QUALITY_KEYS, "latency_ms") if key in rows[0]},"cases":rows}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
