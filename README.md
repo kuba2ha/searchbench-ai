@@ -8,7 +8,7 @@
 
 SearchBench AI is an engine-agnostic, dependency-free evaluation toolkit for keyword, semantic and hybrid search. Compare ranked results against explicit relevance judgments, find weak query categories, and catch quality regressions before deployment.
 
-**Status:** v0.2.0 alpha source distribution; not yet published on PyPI. No adoption or production performance claims are made.
+**Status:** v0.3.0 alpha source distribution; not yet published on PyPI. No adoption or production performance claims are made.
 
 ## Quickstart
 
@@ -28,10 +28,11 @@ Open `report.html` in your browser. The demo uses deterministic synthetic motorc
 |---|---|
 | Offline evaluation | Compare any number of precomputed rankings against the same dataset |
 | Live evaluation | Typesense, Elasticsearch, Meilisearch and custom HTTP JSON API |
-| Relevance | Binary NDCG@k, MRR@k and Recall@k; per-query and per-category results |
+| Relevance | Binary or graded NDCG@k, MRR, Recall, Precision, MAP and Hit Rate; per-query and per-category results |
 | Latency | Mean and nearest-rank p95 for live calls only |
-| Reporting | Portable, self-contained HTML and machine-readable JSON |
+| Reporting | Portable HTML, JSON and spreadsheet-friendly CSV |
 | Quality gate | Nonzero exit when any engine falls below a chosen mean NDCG |
+| Regression analysis | Paired NDCG changes, bootstrap intervals and worst regressions |
 | Privacy | No telemetry or runtime packages; credentials via environment variables |
 
 ## Live search
@@ -51,6 +52,14 @@ searchbench demo/cases.json demo/expanded.json --k 5 --min-ndcg 0.6
 ```
 
 Exit codes: 0 success, 1 quality threshold missed, 2 invalid input or evaluation failure. An engine error stops evaluation rather than silently counting it as a relevance failure.
+
+## Compare a candidate against a baseline
+
+```bash
+searchbench examples/graded-cases.json examples/graded-baseline.json examples/graded-candidate.json --k 3 --compare --max-regression 0.02 --output graded.json --html graded.html --csv graded.csv
+```
+
+The first engine is the baseline. This example uses synthetic relevance grades from 0 to 3; it demonstrates the analysis, not a production performance claim. The regression gate fails if any candidate loses more than 0.02 mean NDCG.
 
 ## Python API
 
@@ -75,6 +84,6 @@ print(report["mean"])
 python -m unittest discover -s tests -v
 ```
 
-The project is intentionally independent of any proprietary search platform. Issues, reproducible datasets and contributions are welcome. Roadmap: graded relevance, multilingual query generation, real-engine integration tests, paired regression analysis and a larger human-judged benchmark.
+The project is intentionally independent of any proprietary search platform. Issues, reproducible datasets and contributions are welcome. Roadmap: multilingual query generation, real-engine integration tests and a larger human-judged benchmark.
 
 MIT licensed.
