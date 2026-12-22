@@ -1,0 +1,19 @@
+[
+  {
+    "query": "rain gloves",
+    "category": "graded",
+    "relevant": {
+      "g1": 3,
+      "g2": 2,
+      "h1": 0
+    }
+  },
+  {
+    "query": "touring helmet",
+    "category": "graded",
+    "relevant": {
+      "h2": 3,
+      "h1": 1
+    }
+  }
+]
