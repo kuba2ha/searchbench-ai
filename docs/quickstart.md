@@ -2,7 +2,7 @@
 
 ## Dataset
 
-A UTF-8 JSON array of cases. Each case needs a nonempty query and an array of relevant string document IDs. Category is optional.
+A UTF-8 JSON array of cases. Each case needs a nonempty query and an array of relevant string document IDs or a mapping of IDs to integer grades 0–3. Category is optional.
 
 ```json
 [
@@ -15,9 +15,15 @@ Offline rankings are JSON objects mapping exact query strings to ranked arrays o
 
 ## Metrics
 
-NDCG@k discounts binary hits by log2(rank+1) and divides by the ideal discounted gain. MRR@k is the reciprocal rank of the first relevant hit, or zero. Recall@k is unique relevant IDs retrieved divided by the total number of unique relevant IDs. Cases with empty relevance judgments score zero and should be excluded if they are unjudged rather than truly empty. Mean scores weight all cases equally. Category aggregates use the same definitions.
+NDCG@k discounts gains (2^grade − 1) by log2(rank+1) and divides by the ideal discounted gain. MRR@k is the reciprocal rank of the first relevant hit, or zero. Recall@k is unique relevant IDs retrieved divided by the total number of unique relevant IDs. Cases with empty relevance judgments score zero and should be excluded if they are unjudged rather than truly empty. Mean scores weight all cases equally. Category aggregates use the same definitions.
 
 Live elapsed time includes client-side request/response overhead and decoding; it is not isolated server processing time. p95 uses the nearest-rank method. There are no warmup or concurrency controls in this version. Use repeated controlled runs for reliable latency comparisons. Offline lookup time is not reported.
+
+Precision@k is the number of unique relevant hits divided by k. MAP@k is the mean of per-query average precision truncated at k and normalized by min(k, number of relevant documents). Hit Rate@k is the fraction of cases with at least one relevant hit. For all metrics except NDCG, any grade above zero is relevant. The Python evaluate API preserves its previous binary scoring by default; pass extended=True for graded scoring and all six metrics.
+
+## Regression comparisons
+
+Use --compare or --max-regression with at least two engines. Every candidate is compared with the first engine on the identical ordered dataset. The report includes mean paired NDCG difference, counts of improved/regressed/unchanged cases and up to ten worst regressions. A deterministic 1,000-resample paired percentile bootstrap produces a descriptive 95% interval; correlated queries and synthetic labels limit interpretation. The CLI writes CSV with --csv and escapes potential spreadsheet formulas in text fields.
 
 ## Adapters
 
@@ -36,4 +42,4 @@ Run `python examples/generate_demo.py`, then compare demo/keyword.json and demo/
 
 ## Limitations
 
-Binary labels only; no vector model is bundled. Semantic and hybrid engines can be evaluated through the custom adapter or exported rankings. No public hosted benchmark, telemetry, concurrent load testing or statistical significance testing yet.
+Binary and graded labels supported; no vector model is bundled. Semantic and hybrid engines can be evaluated through the custom adapter or exported rankings. No public hosted benchmark, telemetry, concurrent load testing yet.
