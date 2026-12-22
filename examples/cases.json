@@ -1,0 +1,26 @@
+[
+  {
+    "query": "waterproof gloves",
+    "category": "natural_language",
+    "relevant": [
+      "g1",
+      "g2"
+    ]
+  },
+  {
+    "query": "waterprof gloves",
+    "category": "typo",
+    "relevant": [
+      "g1",
+      "g2"
+    ]
+  },
+  {
+    "query": "rain mitts",
+    "category": "synonym",
+    "relevant": [
+      "g1",
+      "g2"
+    ]
+  }
+]
