@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Graded relevance (0–3), Precision@k, MAP@k and Hit Rate.
+- Paired regression analysis, bootstrap intervals and regression threshold.
+- CSV export with spreadsheet formula protection.
+- Graded synthetic dataset and additional metric tests.
+
 ## 0.2.0
 
 - Live HTTP adapters for Typesense, Elasticsearch, Meilisearch and custom JSON endpoints.
