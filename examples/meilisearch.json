@@ -1,0 +1,7 @@
+{
+  "name": "Meilisearch local",
+  "type": "meilisearch",
+  "url": "http://localhost:7700",
+  "index": "products",
+  "api_key_env": "MEILI_API_KEY"
+}
