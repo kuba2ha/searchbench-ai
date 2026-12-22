@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.2.0
+
+- Live HTTP adapters for Typesense, Elasticsearch, Meilisearch and custom JSON endpoints.
+- Offline comparison, category-level metrics and quality thresholds.
+- Self-contained HTML reports and JSON export.
+- Synthetic demo generator and mocked adapter tests.
+- Cross-platform CI configuration and contributor/security guidance.
+
+## 0.1.0
+
+- Binary NDCG, MRR and Recall with offline ranking comparison.
