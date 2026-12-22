@@ -1,0 +1,10 @@
+{
+  "name": "Elasticsearch local",
+  "type": "elasticsearch",
+  "url": "http://localhost:9200",
+  "index": "products",
+  "fields": [
+    "title",
+    "description"
+  ]
+}
