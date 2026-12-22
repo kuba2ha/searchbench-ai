@@ -1,21 +1,39 @@
-# SearchBench AI
+# Evaluation guide
 
-An engine-agnostic toolkit for evaluating ranked search results. Python 3.10+; no runtime dependencies.
+## Dataset
 
-## Quickstart
+A UTF-8 JSON array of cases. Each case needs a nonempty query and an array of relevant string document IDs. Category is optional.
 
-Run from the repository root:
+```json
+[
+  {"query":"waterproof gloves","category":"natural_language","relevant":["g1","g2"]},
+  {"query":"waterprof gloves","category":"typo","relevant":["g1","g2"]}
+]
+```
 
-    python searchbench.py examples/cases.json examples/rankings.json --k 10 --output report.json
+Offline rankings are JSON objects mapping exact query strings to ranked arrays of string IDs. Every query must be present. Empty rankings are valid. Repeated document IDs get credit only once; repeated query strings share the same ranking in an offline file.
 
-Pass multiple rankings files to compare engines against the same dataset. Each dataset case contains a query, optional category, and relevant document IDs. Rankings files map queries to ordered document IDs. Metrics use binary relevance; duplicate IDs do not receive additional credit. Queries with no relevant documents score zero.
+## Metrics
 
-The Python API accepts a synchronous search callable via evaluate(cases, search, k=10), including elapsed call latency. Offline CLI reports deliberately omit latency.
+NDCG@k discounts binary hits by log2(rank+1) and divides by the ideal discounted gain. MRR@k is the reciprocal rank of the first relevant hit, or zero. Recall@k is unique relevant IDs retrieved divided by the total number of unique relevant IDs. Cases with empty relevance judgments score zero and should be excluded if they are unjudged rather than truly empty. Mean scores weight all cases equally. Category aggregates use the same definitions.
 
-## Tests
+Live elapsed time includes client-side request/response overhead and decoding; it is not isolated server processing time. p95 uses the nearest-rank method. There are no warmup or concurrency controls in this version. Use repeated controlled runs for reliable latency comparisons. Offline lookup time is not reported.
 
-    python -m unittest discover -s tests
+## Adapters
 
-## Status
+Pass one or more `--engine-config` JSON files. All configurations accept type, url, optional name, size (at least k), timeout in seconds (default 10) and api_key_env (the environment variable name, not the credential).
 
-Early prototype. Examples are synthetic, not evidence of adoption. Contributions and reproducible evaluation datasets are welcome. Do not include private customer data or credentials.
+- typesense: index is collection name; query_by is a comma-separated field list. Uses GET documents/search and reads hits[].document.id.
+- elasticsearch: index is the index name; fields defaults to title and description. Uses POST _search with multi_match and reads hits.hits[]._id. API keys use the ApiKey authorization scheme.
+- meilisearch: index is index UID; id_field defaults to id. Uses POST search and reads hits[].id.
+- json: url is the complete endpoint. POST body is {"query":"...","k":10}; response must be {"ids":["a","b"]}. Optional Bearer authorization.
+
+Only HTTP(S) endpoints are supported. Redirects are rejected. Use trusted configuration and read-only search keys. Engine errors fail the run.
+
+## Reproducible demo
+
+Run `python examples/generate_demo.py`, then compare demo/keyword.json and demo/expanded.json against demo/cases.json. Synthetic examples are for smoke testing, not evidence that a specific engine is better on production traffic.
+
+## Limitations
+
+Binary labels only; no vector model is bundled. Semantic and hybrid engines can be evaluated through the custom adapter or exported rankings. No public hosted benchmark, telemetry, concurrent load testing or statistical significance testing yet.
